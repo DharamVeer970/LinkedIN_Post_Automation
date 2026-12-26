@@ -85,5 +85,6 @@ Every time you change a key in your local `.env`, update the matching
 | Run fails on "model not found" | Update `GEMINI_MODELS` in `linkedin_pipeline.py` |
 | `429 Too Many Requests` | Free quota hit — the pipeline retries automatically; check https://ai.dev/rate-limit |
 | "Not authorized / Invalid token" | Refresh the LinkedIn OAuth token via `linkedin_poster.py`, then update the `LINKEDIN_TOKEN` secret |
+| `AttributeError` mentioning `enable_truncation` | Install from `requirements.txt`; it keeps Tokenizers below 1.0 for ChromaDB's ONNX embedder |
 | No post appears on LinkedIn | Check the repo **Actions** tab logs; re-run manually to retry |
 | Two posts on the same day | Check you only have one scheduled workflow enabled |
