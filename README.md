@@ -6,7 +6,7 @@ It picks a topic, writes a LinkedIn post, self-critiques it, generates a related
 
 ## What It Does
 
-1. Picks a fresh topic from RSS feeds plus evergreen topic lists.
+1. Picks the newest verified headline from current RSS feeds.
 2. Writes a LinkedIn post with Gemini.
 3. Critiques the draft and revises weak posts.
 4. Generates an image prompt using one of 15 rotating visual directions.
@@ -63,7 +63,7 @@ flowchart TD
 
 | Node | Purpose |
 |---|---|
-| `pick_topic` | Picks a topic from RSS titles plus evergreen lists. |
+| `pick_topic` | Picks the newest untried, dated RSS headline within the freshness window. |
 | `generate_content` | Calls Gemini with `content_prompt(topic)`. |
 | `critique_post` | Scores the post and adds deterministic penalties for cliches, missing hashtags, or too few emojis. |
 | `revise_content` | Rewrites the post using critic feedback. |
@@ -228,7 +228,8 @@ The workflow commits `posts_history.json` back to the repo so duplicate detectio
 
 Edit `post_prompts.py` for:
 
-- `TOPIC_DOMAINS`: RSS feeds and evergreen topic lists.
+- `TOPIC_DOMAINS`: live RSS sources grouped by topic domain.
+- `TOPIC_MAX_AGE_DAYS`: maximum headline age allowed for a post (default: 5 days).
 - `content_prompt()`: LinkedIn writing style.
 - `critique_prompt()`: post quality rules.
 - `image_prompt_gen()`: image prompt behavior.

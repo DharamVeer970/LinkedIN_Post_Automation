@@ -1,14 +1,14 @@
 """
 LinkedIn Daily Post Automation Pipeline (LangGraph)
-Flow: topic (latest fetch + fallback) -> content -> self-critique/revision loop ->
+Flow: topic (verified recent RSS headline) -> content -> self-critique/revision loop ->
       image prompt -> uniqueness check -> image gen (Cloudflare Workers AI) -> post -> save history
 
 Text generation: Google Gemini (latest Flash model)
 Image generation: Cloudflare Workers AI (@cf/black-forest-labs/flux-1-schnell),
                   falls back to @cf/stabilityai/stable-diffusion-xl-base-1.0 on the same account
 Uniqueness tracking: local ChromaDB (similarity check against old posts)
-Topics: multi-domain (AI, business, career, psychology, science, design, money)
-        - free RSS feeds per domain + evergreen lists, defined in post_prompts.py
+Topics: multi-domain, live RSS headlines only (AI, software, career, science)
+        - source feeds and freshness settings are defined in post_prompts.py
 Prompts & image styles: all centralized in post_prompts.py
 Credentials: loaded from a .env file (python-dotenv)
 """
@@ -20,6 +20,7 @@ import time
 import random
 import secrets
 import warnings
+from datetime import datetime, timedelta, timezone
 
 # Suppress noisy LangGraph/LangChain pending-deprecation warnings before importing LangGraph.
 warnings.filterwarnings("ignore", message=r".*allowed_objects.*", category=Warning)
@@ -48,7 +49,8 @@ from PIL import Image
 # All text prompts, topic domains and infographic style presets live in post_prompts.py
 from post_prompts import (
     ALL_RSS_FEEDS,
-    ALL_EVERGREEN_TOPICS,
+    TOPIC_MAX_AGE_DAYS,
+    TOPICS_PER_FEED,
     content_prompt,
     critique_prompt,
     revise_prompt,
@@ -353,25 +355,55 @@ def check_image_spelling(image_bytes: bytes, mime_type: str, post_context: str =
 
 
 
+def _entry_timestamp(entry) -> datetime | None:
+    """Return a feed entry's published/updated time as UTC, or None when it is undated."""
+    parsed_time = entry.get("published_parsed") or entry.get("updated_parsed")
+    if not parsed_time:
+        return None
+    try:
+        return datetime(*parsed_time[:6], tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
 def get_topic_pool() -> list[str]:
-    """Combine live headlines from ALL domain RSS feeds with the evergreen lists into one pool"""
-    pool = list(ALL_EVERGREEN_TOPICS)  # static fallback is always included
+    """Return unique, recent RSS headlines ordered newest first; never use static topics."""
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=TOPIC_MAX_AGE_DAYS)
+    candidates: list[tuple[datetime, str]] = []
     for feed_url in ALL_RSS_FEEDS:
         try:
             feed = feedparser.parse(feed_url, request_headers={"User-Agent": "Mozilla/5.0"})
-            pool.extend(entry.title for entry in feed.entries[:5])
+            for entry in feed.entries[:TOPICS_PER_FEED]:
+                published_at = _entry_timestamp(entry)
+                title = str(entry.get("title", "")).strip()
+                # An undated story cannot be verified as current, so exclude it.
+                if title and published_at and cutoff <= published_at <= now + timedelta(days=1):
+                    candidates.append((published_at, title))
         except Exception:
             continue  # if one feed fails, try the others; don't break the whole pipeline
+    candidates.sort(reverse=True, key=lambda candidate: candidate[0])
+
+    seen_titles: set[str] = set()
+    pool: list[str] = []
+    for _, title in candidates:
+        normalized = " ".join(title.casefold().split())
+        if normalized not in seen_titles:
+            seen_titles.add(normalized)
+            pool.append(title)
     return pool
 
 
-# ---- Node 1: Pick a topic (live news from any domain first, static fallback list) ----
+# ---- Node 1: Pick the newest untried verified live headline ----
 def pick_topic(state: PipelineState) -> PipelineState:
     tried = state.get("tried_topics", [])
     pool = [t for t in get_topic_pool() if t not in tried]
     if not pool:
-        pool = ALL_EVERGREEN_TOPICS  # once everything has been tried, pick from evergreen lists
-    topic = secrets.choice(pool)  # crypto-safe pick 
+        raise RuntimeError(
+            f"No untried RSS headlines published in the last {TOPIC_MAX_AGE_DAYS} days. "
+            "No post was created so stale topics cannot be published."
+        )
+    topic = pool[0]
     print(f"[topic] picked ({len(pool)} available): {topic}")
     state["topic"] = topic
     state["tried_topics"] = tried + [topic]

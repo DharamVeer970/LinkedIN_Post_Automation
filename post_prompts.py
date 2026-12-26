@@ -7,8 +7,9 @@ the generated artwork looks like - no need to touch the pipeline code.
 """
 
 # ====================================================================
-# 1) TOPIC DOMAINS - broader than just AI.
-#    Each domain has free RSS feeds (live topics) + evergreen topics.
+# 1) TOPIC DOMAINS - live, source-driven topic areas.
+#    Keep these as domains and RSS sources only: do not add fixed post ideas here.
+#    The pipeline accepts only recent, dated headlines from these feeds.
 # ====================================================================
 TOPIC_DOMAINS = {
     "AI & Technology": {
@@ -16,144 +17,47 @@ TOPIC_DOMAINS = {
             "https://export.arxiv.org/rss/cs.AI",
             "https://export.arxiv.org/rss/cs.CL",
             "https://www.artificialintelligence-news.com/feed/",
-        ],
-        "evergreen": [
-            "Agentic AI and multi-agent systems",
-            "How AI agents autonomously complete multi-step workflows",
-            "Building reliable AI agents that don't break in production",
-            "The rise of small language models (SLMs) over bloated giants",
-            "Fine-tuning vs RAG: when to use which",
-            "Evaluating LLM applications in production",
-            "The hidden cost of LLM API latency and how to cut it",
-            "Re-ranking in RAG: why retrieval quality matters most",
-            "Model distillation: training smaller models from big ones",
-            "Why context engineering beats cleverer prompting",
-            "AI code assistants: where they shine and where they lie",
-            "Open-source models vs closed APIs: real pricing math",
-            "Structured outputs from LLMs: JSON mode done right",
-            "AI infrastructure economics: GPUs, inference, and cost realities",
-            "The future of AI agents: from tools to autonomous systems",
-            "Multi-modal agents: AI that can see, hear, and act",
-            "Tool use: how LLMs call external tools and APIs",
-            "Multi-agent orchestration: coordinating agents for complex tasks",
-            "The ethics of AI agents: responsibility, bias, and safety",
-            "All latest Updates about the AI and Quantum Computing",
+            "https://blog.google/technology/ai/rss/",
+            "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
         ],
     },
     "Software & Automation": {
-        "feeds": [],
-        "evergreen": [
-            "Why automation is the highest-leverage skill in software",
-            "Turning manual tasks into Python scripts (practical automation)",
-            "Workflow automation: connecting tools without writing glue code",
-            "Agentic automation: letting AI drive your repetitive workflows",
-            "How to build a personal knowledge base in automation age",
-            "When NOT to automate: the hidden cost of over-engineering",
-            "Robotic process automation vs AI agents vs traditional scripts",
-            "Scheduling jobs that actually run: cron, queues, and retries",
-            "Building backend services that never go down",
-            "API design: versioning, rate limits, and backward compatibility",
-            "Command-line tools: the fastest way to work in software",
-            "Git workflows that save your team hours every week",
-            "From dev to deploy: automating your entire release pipeline",
-            "Open source vs SaaS for developers: honest trade-offs",
-            "Automation in the cloud: serverless, containers, and orchestration",
-            "Measuring automation ROI: impact vs. maintenance costs",
-            "Self-healing systems: when software fixes itself in production",
-            "Unit testing vs integration testing: what to automate and when",
-            "Debugging strategies for complex automated systems",
+        "feeds": [
+            "https://hnrss.org/frontpage",
+            "https://github.blog/feed/",
+            "https://www.smashingmagazine.com/feed/",
         ],
     },
-
-    "Latest DevNews & Models": {
+    "AI Models & Developer News": {
         "feeds": [
             "https://export.arxiv.org/rss/cs.AI",
             "https://export.arxiv.org/rss/cs.CL",
             "https://export.arxiv.org/rss/cs.SE",
             "https://hnrss.org/frontpage",
-            "https://techcrunch.com/feed/",
-        ],
-        "evergreen": [
-            "The latest state-of-the-art language model releases",
-            "New model benchmarks: what metrics actually matter",
-            "Transformer alternatives: the future of language modeling",
-            "Open-weight vs closed models: the 2026 landscape",
-            "How newer models are changing agent workflows",
-            "Local LLMs: running powerful models on consumer hardware",
-            "The new batch of coding agents and AI engineers",
-            "Production LLM monitoring: tokens, costs, and drift",
-            "Vector databases: which one fits your stack",
-            "New inference engines: how models get faster without losing quality",
-            "The rise of multi-modal models: text, image, and beyond",
-            "Model compression and quantization: making giants run on laptops",
-        ],
-    },
-    "Startups & Business": {
-        "feeds": [
-            "https://techcrunch.com/feed/",
-            "https://www.entrepreneur.com/feed",
-        ],
-        "evergreen": [
-            "Why most startups fail at distribution, not product",
-            "Bootstrapping vs venture capital: honest trade-offs",
-            "Building a personal brand as a founder",
-            "Pricing psychology every founder should know",
-            "How solo founders ship faster than big teams",
-            "Customer interviews: asking questions that reveal truth",
-            "The lean startup method: build, measure, learn",
+            "https://techcrunch.com/category/artificial-intelligence/feed/",
         ],
     },
     "Productivity & Career": {
         "feeds": [
             "https://hnrss.org/frontpage",
         ],
-        "evergreen": [
-            "How to learn hard things twice as fast",
-            "Saying no: the highest-leverage skill at work",
-            "The 80/20 rule in career growth: what to focus on",
-        ],
     },
     "Science & Future": {
         "feeds": [
             "https://www.sciencedaily.com/rss/all.xml",
         ],
-        "evergreen": [
-            "Fusion energy: how close are we really?",
-            "What brain-computer interfaces mean for humans",
-            "Space manufacturing: the next industrial revolution",
-            "Longevity science: slowing biological aging",
-            "Quantum computing myths vs reality",
-            "Synthetic biology: programming living cells",
-            "The future of human-machine symbiosis",
-            "The ethics of AI: navigating the moral landscape",
-        ],
-    },
-    "Design & Creativity": {
-        "feeds": [
-            "https://www.smashingmagazine.com/feed/",
-        ],
-        "evergreen": [
-            "Design thinking is dead; here's what replaces it",
-            "Why great products feel obvious in hindsight",
-            "Typography tricks that instantly upgrade any UI",
-            "Creativity is a process, not a lightning strike",
-            "Minimalism in design: less, but better",
-            "How constraints make designers more creative",
-            "The tool-agnostic designer: why process beats software",
-            "Color theory for non-designers: practical applications",
-        ],
-    },
-    "Money & Investing": {
-        "feeds": [],
-        "evergreen": [
-            "The FIRE movement: financial independence, retire early",
-            "In this ERA of AI, what skills will retain value?",
-        ],
     },
 }
 
-ALL_RSS_FEEDS = [f for d in TOPIC_DOMAINS.values() for f in d["feeds"]]
-ALL_EVERGREEN_TOPICS = [t for d in TOPIC_DOMAINS.values() for t in d["evergreen"]]
+# Headlines older than this are never eligible for a post.  Tune this value if
+# you publish less often and want a wider selection of still-current stories.
+TOPIC_MAX_AGE_DAYS = 5
+TOPICS_PER_FEED = 10
+
+# dict.fromkeys preserves source order while avoiding duplicate feeds shared by domains.
+ALL_RSS_FEEDS = list(dict.fromkeys(
+    feed for domain in TOPIC_DOMAINS.values() for feed in domain["feeds"]
+))
 
 
 CONCEPT_VISUAL_EXAMPLES = """
