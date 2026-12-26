@@ -56,9 +56,10 @@ jobs:
       - name: Install dependencies
         if: github.event_name == 'workflow_dispatch' || steps.check.outputs.should_run == 'true'
         run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt
-          python -c "import chromadb, tokenizers; from tokenizers import Tokenizer; assert hasattr(Tokenizer, 'enable_truncation'), 'tokenizers 1.x is incompatible with Chroma default embeddings'; print(f'Using chromadb {chromadb.__version__} and tokenizers {tokenizers.__version__}')"
+          python -m pip install --upgrade pip
+          python -m pip install --no-cache-dir --force-reinstall -r requirements.txt
+          python -m pip check
+          python -c "import chromadb, tokenizers; from tokenizers import Tokenizer; assert chromadb.__version__ == '1.5.9', chromadb.__version__; assert tokenizers.__version__ == '0.23.3', tokenizers.__version__; assert hasattr(Tokenizer, 'enable_truncation'), 'tokenizers API is incompatible with Chroma default embeddings'; print(f'Verified chromadb {chromadb.__version__} and tokenizers {tokenizers.__version__}')"
 
       # Fetches encrypted secrets (Settings > Secrets and variables > Actions) into a git-ignored local .env.
       - name: Create .env from GitHub Secrets
